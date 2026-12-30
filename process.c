@@ -6,6 +6,36 @@
 #include <sys/types.h>
 #include "process.h"
 
+char *get_command(long pid) {
+	//Isolated PID Path String
+	char filepath[256];
+	snprintf(filepath, sizeof(filepath),"/proc/%ld/cmdline", pid);
+
+	//Open PID Status
+	FILE *fp = fopen(filepath, "r");
+
+	//Error Handling
+	if (fp == NULL) {
+		perror("fopen");
+		return NULL;
+	}
+
+	//Extract User
+	char buffer[256];
+	static char command[256];
+
+	while (fgets(buffer, sizeof(buffer), fp) != NULL) {
+	    snprintf(command, sizeof(command), "%s", buffer);
+
+		fclose(fp);
+		return command;
+	}
+
+	fclose(fp);
+
+	return "";
+}
+
 char *get_user(long pid) {
 	//Isolated PID Path String
 	char filepath[256];
@@ -83,9 +113,9 @@ double get_memory(long pid) {
         		char *value = strchr(buffer, ':');
 
         		if (value != NULL) {
-           			 memory = strtol(value + 1, NULL, 10);
-				 memory_mb = memory / 1024.0;
-           			 break;
+             	    memory = strtol(value + 1, NULL, 10);
+                    memory_mb = memory / 1024.0;
+                   	break;
         		}
     		}
 	}
@@ -116,14 +146,16 @@ void process(){
 		if (pid != 0) {
 			double memory = 0;
 			char *user;
+			char *command;
 
 			if (*end == '\0' && end != entry->d_name) {
 				//Function to extrapolate user and memory
 				memory = get_memory(pid);
 				user = get_user(pid);
+				command = get_command(pid);
 			}
 
-			printf("%-10ld %-15s %8.1s %9.2f MB %-20s\n", pid, user, "cpu_usage", memory, "command");
+			printf("%-10ld %-15s %8.1f %9.2f MB %-20s\n", pid, user, 0.0, memory, command);
 		}
 	}
 	closedir(proc);

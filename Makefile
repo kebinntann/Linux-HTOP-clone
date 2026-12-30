@@ -4,7 +4,7 @@ CFLAGS = -Wall -Wextra -Wpedantic -std=c17 -g
 
 TARGET = main
 
-SRCS = main.c process.c memory.c
+SRCS = main.c process.c memory.c cpu.c
 OBJS = $(SRCS:.c=.o)
 DEPS = $(OBJS:.o=.d)
 
@@ -13,7 +13,7 @@ DEPS = $(OBJS:.o=.d)
 all: $(TARGET)
 
 $(TARGET): $(OBJS)
-	$(CC) -o $@ $^ 
+	$(CC) -o $@ $^
 
 %.o: %.c
 	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
